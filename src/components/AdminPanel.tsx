@@ -224,7 +224,7 @@ export function AdminPanel({ prizes, onSavePrizes, onClose }: AdminPanelProps) {
         </td>
         <td className="px-3 py-2">{s.firstName} {s.lastName}</td>
         <td className="px-3 py-2 text-slate-400">{maskPhone(s.phone)}</td>
-        <td className="px-3 py-2 text-cyan-300">{s.prizeLabel}{s.points > 0 ? ` (${s.points})` : ''}</td>
+        <td className="px-3 py-2 text-cyan-300">{s.prizeLabel}{s.points > 0 ? ` (${s.points})` : s.money ? ` (${s.money} ₽)` : ''}</td>
         <td className="px-3 py-2 text-slate-400">{s.admin ?? '—'}</td>
         <td className="px-3 py-2">
           {deletingId === s.id ? (

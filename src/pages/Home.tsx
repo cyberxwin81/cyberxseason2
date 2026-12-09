@@ -67,6 +67,7 @@ export default function Home() {
           prizeLabel: prize.label,
           prizeKind: prize.kind,
           points: prize.kind === 'points' ? prize.points : 0,
+          money: prize.kind === 'money' ? prize.money ?? 0 : 0,
           admin: p.adminName,
           ts: Date.now(),
         })

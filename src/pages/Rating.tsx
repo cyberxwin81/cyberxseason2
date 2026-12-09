@@ -49,6 +49,16 @@ export default function Rating() {
   }, [])
   const rating = useMemo(() => buildRating(spins), [spins])
 
+  // общие счётчики выигрышей: баллы, энергетики, деньги на баланс
+  const totals = useMemo(
+    () => ({
+      points: spins.reduce((a, s) => a + (s.prizeKind === 'points' ? s.points : 0), 0),
+      energy: spins.filter((s) => s.prizeKind === 'item').length,
+      money: spins.reduce((a, s) => a + (s.money ?? 0), 0),
+    }),
+    [spins],
+  )
+
   return (
     <div className="cx-page relative flex min-h-dvh flex-col text-slate-100">
       <Snowfall />
@@ -67,6 +77,28 @@ export default function Rating() {
           </div>
         ) : (
           <>
+            {/* Общие счётчики выигрышей */}
+            <div className="mb-6 grid grid-cols-3 gap-3">
+              <div className="rounded-xl border border-slate-800 bg-slate-900/80 p-3 text-center">
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                  Баллы выиграно
+                </p>
+                <p className="mt-1 text-xl font-bold text-cyan-300">{totals.points}</p>
+              </div>
+              <div className="rounded-xl border border-slate-800 bg-slate-900/80 p-3 text-center">
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                  Энергетиков выиграно
+                </p>
+                <p className="mt-1 text-xl font-bold text-pink-300">{totals.energy}</p>
+              </div>
+              <div className="rounded-xl border border-slate-800 bg-slate-900/80 p-3 text-center">
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                  Денег на баланс
+                </p>
+                <p className="mt-1 text-xl font-bold text-emerald-300">{totals.money} ₽</p>
+              </div>
+            </div>
+
             {/* Мобильная версия — карточки */}
             <div className="space-y-3 sm:hidden">
               {rating.map((row, i) => {
@@ -101,6 +133,10 @@ export default function Rating() {
                       <span className="text-slate-400">Прокруты: <b className="text-slate-200">{row.spins}</b></span>
                       <span className="text-slate-400">Баллы: <b className="text-cyan-300">{row.totalPoints}</b></span>
                     </div>
+                    <div className="mt-1.5 flex justify-between text-sm">
+                      <span className="text-slate-400">Энергетики: <b className="text-pink-300">{row.energy}</b></span>
+                      <span className="text-slate-400">На баланс: <b className="text-emerald-300">{row.money} ₽</b></span>
+                    </div>
                   </div>
                 )
               })}
@@ -117,6 +153,8 @@ export default function Rating() {
                   <th className="px-4 py-3">Телефон</th>
                   <th className="px-4 py-3">Прокруты</th>
                   <th className="px-4 py-3">Баллы выиграно</th>
+                  <th className="px-4 py-3">Энергетики</th>
+                  <th className="px-4 py-3">На баланс</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-800">
@@ -151,6 +189,8 @@ export default function Rating() {
                       <td className="whitespace-nowrap px-4 py-3 text-slate-400">{maskPhone(row.phone)}</td>
                       <td className="px-4 py-3 font-bold">{row.spins}</td>
                       <td className="px-4 py-3">{row.totalPoints}</td>
+                      <td className="px-4 py-3 text-pink-300">{row.energy}</td>
+                      <td className="whitespace-nowrap px-4 py-3 text-emerald-300">{row.money} ₽</td>
                     </tr>
                   )
                 })}

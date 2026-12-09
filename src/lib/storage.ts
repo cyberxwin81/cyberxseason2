@@ -27,6 +27,7 @@ export const DEFAULT_PRIZES: Prize[] = [
   { id: 'p150', label: '150 баллов', weight: 18, color: '#facc15', kind: 'points', points: 150 },
   { id: 'p200', label: '200 баллов', weight: 12, color: '#fb923c', kind: 'points', points: 200 },
   { id: 'flash', label: 'Энергетик «Флэш»', weight: 15, color: '#f472b6', kind: 'item', points: 0 },
+  { id: 'm200', label: '200 ₽ на баланс', weight: 8, color: '#34d399', kind: 'money', points: 0, money: 200 },
 ]
 
 const PALETTE = ['#22d3ee', '#a3e635', '#facc15', '#fb923c', '#f472b6', '#38bdf8', '#c084fc', '#4ade80']
@@ -49,9 +50,46 @@ function write(key: string, value: unknown) {
   localStorage.setItem(key, JSON.stringify(value))
 }
 
+/** Версия набора призов по умолчанию: при повышении на устройства дозаписываются новые дефолтные призы */
+const PRIZES_VERSION = 3
+const PRIZES_VERSION_KEY = 'cyberx_prizes_version'
+
 export function loadPrizes(): Prize[] {
-  const prizes = read<Prize[]>(PRIZES_KEY, DEFAULT_PRIZES)
-  return prizes.length >= 2 ? prizes : DEFAULT_PRIZES
+  // важно: на первом запуске дефолты нужно ЗАПИСАТЬ, иначе syncFromCloud перезапишет
+  // пустое хранилище облачным списком до того, как новые дефолтные призы попадут в локальную базу
+  let hadStored = true
+  let prizes: Prize[]
+  try {
+    const raw = localStorage.getItem(PRIZES_KEY)
+    if (raw == null) {
+      hadStored = false
+      prizes = DEFAULT_PRIZES
+    } else {
+      prizes = JSON.parse(raw) as Prize[]
+    }
+  } catch {
+    hadStored = false
+    prizes = DEFAULT_PRIZES
+  }
+  if (!Array.isArray(prizes) || prizes.length < 2) {
+    hadStored = false
+    prizes = DEFAULT_PRIZES
+  }
+  if (!hadStored) write(PRIZES_KEY, prizes)
+
+  // миграция: добавить появившиеся в новой версии дефолтные призы (сохраняем правки админа)
+  const version = Number(localStorage.getItem(PRIZES_VERSION_KEY)) || 1
+  if (version < PRIZES_VERSION) {
+    const ids = new Set(prizes.map((p) => p.id))
+    const missing = DEFAULT_PRIZES.filter((p) => !ids.has(p.id))
+    if (missing.length > 0) {
+      prizes = [...prizes, ...missing]
+      write(PRIZES_KEY, prizes)
+      schedulePush()
+    }
+    localStorage.setItem(PRIZES_VERSION_KEY, String(PRIZES_VERSION))
+  }
+  return prizes
 }
 
 export function savePrizes(prizes: Prize[]) {
@@ -96,6 +134,8 @@ export function buildRating(spins: SpinRecord[]): RatingRow[] {
     if (row) {
       row.spins += 1
       row.totalPoints += s.points
+      if (s.prizeKind === 'item') row.energy += 1
+      row.money += s.money ?? 0
       // обновляем ФИО на самые свежие (записи отсортированы от новых к старым)
       if (!row.firstName) {
         row.firstName = s.firstName
@@ -108,6 +148,8 @@ export function buildRating(spins: SpinRecord[]): RatingRow[] {
         phone: s.phone,
         spins: 1,
         totalPoints: s.points,
+        energy: s.prizeKind === 'item' ? 1 : 0,
+        money: s.money ?? 0,
       })
     }
   }
