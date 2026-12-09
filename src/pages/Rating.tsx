@@ -65,7 +65,7 @@ export default function Rating() {
 
       <Header />
 
-      <main className="relative z-10 mx-auto w-full max-w-3xl flex-1 px-4 py-8">
+      <main className="relative z-10 mx-auto w-full max-w-5xl flex-1 px-4 py-8">
         <div className="mb-6 flex justify-center">
           <Countdown />
         </div>
@@ -144,17 +144,17 @@ export default function Rating() {
 
             {/* Десктопная версия — таблица */}
             <div className="hidden overflow-x-auto rounded-xl border border-slate-800 bg-slate-900/80 sm:block">
-            <table className="w-full text-center">
+            <table className="w-full min-w-[860px] text-center">
               <thead className="bg-slate-800 text-sm text-slate-300">
                 <tr>
-                  <th className="px-4 py-3">#</th>
-                  <th className="px-4 py-3">Участник</th>
-                  <th className="px-4 py-3">Звание</th>
-                  <th className="px-4 py-3">Телефон</th>
-                  <th className="px-4 py-3">Прокруты</th>
-                  <th className="px-4 py-3">Баллы выиграно</th>
-                  <th className="px-4 py-3">Энергетики</th>
-                  <th className="px-4 py-3">На баланс</th>
+                  <th className="whitespace-nowrap px-3 py-3">#</th>
+                  <th className="whitespace-nowrap px-3 py-3">Участник</th>
+                  <th className="whitespace-nowrap px-3 py-3">Звание</th>
+                  <th className="whitespace-nowrap px-3 py-3">Телефон</th>
+                  <th className="whitespace-nowrap px-3 py-3">Прокруты</th>
+                  <th className="whitespace-nowrap px-3 py-3">Баллы</th>
+                  <th className="whitespace-nowrap px-3 py-3">Энергетики</th>
+                  <th className="whitespace-nowrap px-3 py-3">На баланс</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-800">
@@ -163,34 +163,34 @@ export default function Rating() {
                   const rank = i < RANKS.length ? RANKS[i] : null
                   return (
                     <tr key={row.phone} className={podium ? PODIUM[i] : 'text-slate-300'}>
-                      <td className={`px-4 py-3 font-bold ${podium ? MEDAL[i] : 'text-slate-300'}`}>
+                      <td className={`px-3 py-3 font-bold ${podium ? MEDAL[i] : 'text-slate-300'}`}>
                         <span className="flex items-center justify-center gap-1.5 leading-none">
                           {podium && <span aria-hidden>{MEDAL_ICON[i]}</span>}
                           <span>{i + 1}</span>
                         </span>
                       </td>
-                      <td className={`px-4 py-3 font-semibold ${podium ? MEDAL[i] : 'text-slate-300'}`}>
+                      <td className={`whitespace-nowrap px-3 py-3 font-semibold ${podium ? MEDAL[i] : 'text-slate-300'}`}>
                         {row.firstName} {row.lastName}
                       </td>
-                      <td className="px-4 py-3">
+                      <td className="px-3 py-3">
                         {rank ? (
-                          <span className="flex h-9 items-center justify-center">
+                          <span className="flex h-14 items-center justify-center">
                             <img
                               src={rank.icon}
                               alt={rank.name}
                               title={rank.name}
-                              className="h-9 w-auto object-contain"
+                              className="h-14 w-auto object-contain"
                             />
                           </span>
                         ) : (
                           <span className="text-xs text-slate-600">—</span>
                         )}
                       </td>
-                      <td className="whitespace-nowrap px-4 py-3 text-slate-400">{maskPhone(row.phone)}</td>
-                      <td className="px-4 py-3 font-bold">{row.spins}</td>
-                      <td className="px-4 py-3">{row.totalPoints}</td>
-                      <td className="px-4 py-3 text-pink-300">{row.energy}</td>
-                      <td className="whitespace-nowrap px-4 py-3 text-emerald-300">{row.money} ₽</td>
+                      <td className="whitespace-nowrap px-3 py-3 text-slate-400">{maskPhone(row.phone)}</td>
+                      <td className="px-3 py-3 font-bold">{row.spins}</td>
+                      <td className="px-3 py-3">{row.totalPoints}</td>
+                      <td className="px-3 py-3 text-pink-300">{row.energy}</td>
+                      <td className="whitespace-nowrap px-3 py-3 text-emerald-300">{row.money} ₽</td>
                     </tr>
                   )
                 })}
