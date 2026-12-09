@@ -4,22 +4,101 @@ import { schedulePush } from '@/lib/sync'
 const PRIZES_KEY = 'cyberx_prizes'
 const SPINS_KEY = 'cyberx_spins'
 
-/** Пароли прокрута колеса: пароль → администратор, который его ввёл */
-export const SPIN_ADMINS: Record<string, string> = {
-  '3543': 'Сережа',
-  '0631': 'Оля',
-  '0621': 'Оля', // доп. вариант написания
-  '1488': 'Миша',
-  '1337': 'Саша',
+/**
+ * Коды администраторов хранятся только в виде SHA-256 хешей с уникальной солью —
+ * исходные пароли в коде отсутствуют и не могут быть восстановлены из репозитория.
+ */
+
+export interface AdminCode {
+  name: string
+  salt: string
+  hash: string
 }
 
-/** Возвращает имя администратора по паролю прокрута или null */
-export function spinAdminByPassword(password: string): string | null {
-  return SPIN_ADMINS[password] ?? null
+/** Коды прокрута колеса: хеш → администратор, который его ввёл */
+const SPIN_ADMIN_CODES: AdminCode[] = [
+  { name: 'Сережа', salt: 'fe73580c5a4e9c04', hash: '7e9eae7b09cc11055982af55b44342a49a2f1c27f7e2c921a3687f659420754b' },
+  { name: 'Оля', salt: '73e7beb550a13eb5', hash: '98780742e7366619832fa96d0808b1175eae36bd8e404ce5fe7591b5cd4864c0' },
+  { name: 'Оля', salt: '77e9d645b2176681', hash: 'b70eaa55c657da13427b58088d3a94d2216f903de9e0163d59414ac68bdf95b5' },
+  { name: 'Миша', salt: 'bdb7699a7bb509f4', hash: 'ec3bc29071674a612f6712d647e427263a3d1a842033e65fafb0a82eeba7764e' },
+  { name: 'Саша', salt: 'a762fca98298c554', hash: 'd602e396e3dfbf50aa2bc839e283bc6b95449be8e5efb5bf6603aa35a82b77b0' },
+]
+
+/** Код входа в админ-панель (только хеш) */
+const ADMIN_PANEL_CODE: AdminCode = {
+  name: 'админ',
+  salt: '63042ae47ad80645',
+  hash: '4009e8ece9bb0e80725efcaa9dd58d7bb707796852dc58d81f296b692f747ecc',
 }
 
-/** Пароль для входа в админ-панель */
-export const ADMIN_PANEL_PASSWORD = '3543'
+/** Имена администраторов для выбора в интерфейсе */
+export const ADMIN_NAMES = ['Саша', 'Оля', 'Миша', 'Сережа']
+
+async function sha256(text: string): Promise<string> {
+  const data = new TextEncoder().encode(text)
+  const digest = await crypto.subtle.digest('SHA-256', data)
+  return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, '0')).join('')
+}
+
+async function matchCode(password: string, code: AdminCode): Promise<boolean> {
+  return (await sha256(code.salt + password)) === code.hash
+}
+
+/** Возвращает имя администратора по коду прокрута или null */
+export async function spinAdminByPassword(password: string): Promise<string | null> {
+  for (const code of SPIN_ADMIN_CODES) {
+    if (await matchCode(password, code)) return code.name
+  }
+  return null
+}
+
+/** Проверка кода входа в админ-панель */
+export async function checkAdminPanelPassword(password: string): Promise<boolean> {
+  return matchCode(password, ADMIN_PANEL_CODE)
+}
+
+/** Защита от перебора: после серии неудачных попыток — временная блокировка */
+const FAILS_KEY = 'cyberx_code_fails'
+const MAX_FAILS = 5
+const LOCK_MS = 30_000
+
+interface FailState { count: number; until: number }
+
+function readFails(): Record<string, FailState> {
+  try { return JSON.parse(localStorage.getItem(FAILS_KEY) ?? '{}') } catch { return {} }
+}
+
+function writeFails(state: Record<string, FailState>) {
+  localStorage.setItem(FAILS_KEY, JSON.stringify(state))
+}
+
+/** Осталось ли блокировка; scope — 'spin' или 'admin' */
+export function lockSecondsLeft(scope: string): number {
+  const st = readFails()[scope]
+  if (!st) return 0
+  return Math.max(0, Math.ceil((st.until - Date.now()) / 1000))
+}
+
+/** Учесть неудачную попытку; возвращает секунды блокировки */
+export function registerFail(scope: string): number {
+  const state = readFails()
+  const st = state[scope] ?? { count: 0, until: 0 }
+  st.count += 1
+  if (st.count >= MAX_FAILS) {
+    st.until = Date.now() + LOCK_MS
+    st.count = 0
+  }
+  state[scope] = st
+  writeFails(state)
+  return Math.max(0, Math.ceil((st.until - Date.now()) / 1000))
+}
+
+/** Сбросить счётчик после успешного ввода */
+export function resetFails(scope: string) {
+  const state = readFails()
+  delete state[scope]
+  writeFails(state)
+}
 
 export const DEFAULT_PRIZES: Prize[] = [
   { id: 'p75', label: '75 баллов', weight: 30, color: '#22d3ee', kind: 'points', points: 75 },

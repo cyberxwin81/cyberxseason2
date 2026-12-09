@@ -1,8 +1,11 @@
 import { useEffect, useState } from 'react'
 import type { Prize, SpinRecord } from '@/types'
 import {
-  ADMIN_PANEL_PASSWORD,
-  SPIN_ADMINS,
+  ADMIN_NAMES,
+  checkAdminPanelPassword,
+  lockSecondsLeft,
+  registerFail,
+  resetFails,
   buildRating,
   clearSpins,
   deleteSpin,
@@ -80,12 +83,19 @@ export function AdminPanel({ prizes, onSavePrizes, onClose }: AdminPanelProps) {
       second: '2-digit',
     })
 
-  const tryUnlock = (e: React.FormEvent) => {
+  const tryUnlock = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (password === ADMIN_PANEL_PASSWORD) {
+    const locked = lockSecondsLeft('admin')
+    if (locked > 0) {
+      setAuthError(true)
+      return
+    }
+    if (await checkAdminPanelPassword(password)) {
+      resetFails('admin')
       setUnlocked(true)
       setAuthError(false)
     } else {
+      registerFail('admin')
       setAuthError(true)
     }
   }
@@ -203,7 +213,7 @@ export function AdminPanel({ prizes, onSavePrizes, onClose }: AdminPanelProps) {
               aria-label="Админ"
             >
               <option value="">—</option>
-              {[...new Set(Object.values(SPIN_ADMINS))].map((name) => (
+              {ADMIN_NAMES.map((name) => (
                 <option key={name} value={name}>{name}</option>
               ))}
             </select>

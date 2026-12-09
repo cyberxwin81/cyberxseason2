@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { spinAdminByPassword, findParticipant, isValidPhone, normalizePhone } from '@/lib/storage'
+import { spinAdminByPassword, findParticipant, isValidPhone, normalizePhone, lockSecondsLeft, registerFail, resetFails } from '@/lib/storage'
 
 interface SpinDialogProps {
   onConfirm: (firstName: string, lastName: string, phone: string, adminName: string) => void
@@ -24,8 +24,13 @@ export function SpinDialog({ onConfirm, onClose }: SpinDialogProps) {
   const known = phoneDigits.length >= 6 ? findParticipant(phoneDigits) : null
   const isNewParticipant = phoneDigits.length >= 10 && !known
 
-  const submit = (e: React.FormEvent) => {
+  const submit = async (e: React.FormEvent) => {
     e.preventDefault()
+    const locked = lockSecondsLeft('spin')
+    if (locked > 0) {
+      setError(`Слишком много попыток. Повторите через ${locked} сек.`)
+      return
+    }
     if (!isValidPhone(phone) || phoneDigits.length < 10) {
       setError('Введите корректный номер телефона (10 цифр после +7)')
       return
@@ -34,11 +39,13 @@ export function SpinDialog({ onConfirm, onClose }: SpinDialogProps) {
       setError('Новый участник: введите имя и фамилию')
       return
     }
-    const adminName = spinAdminByPassword(password)
+    const adminName = await spinAdminByPassword(password)
     if (!adminName) {
-      setError('Неверный пароль администратора')
+      const lock = registerFail('spin')
+      setError(lock > 0 ? `Слишком много попыток. Повторите через ${lock} сек.` : 'Неверный пароль администратора')
       return
     }
+    resetFails('spin')
     const fn = known ? known.firstName : firstName.trim()
     const ln = known ? known.lastName : lastName.trim()
     onConfirm(fn, ln, normalizePhone(phone), adminName)
