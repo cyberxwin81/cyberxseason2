@@ -174,12 +174,12 @@ export default function Rating() {
                       </td>
                       <td className="px-3 py-3">
                         {rank ? (
-                          <span className="flex h-11 items-center justify-center">
+                          <span className="flex h-9 items-center justify-center">
                             <img
                               src={rank.icon}
                               alt={rank.name}
                               title={rank.name}
-                              className="h-11 w-auto object-contain"
+                              className="h-9 w-auto object-contain"
                             />
                           </span>
                         ) : (
