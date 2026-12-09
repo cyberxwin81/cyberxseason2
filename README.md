@@ -1,73 +1,70 @@
-# React + TypeScript + Vite
+# CyberX — Конкурсы и Сезон 2 (Киберзима)
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Рабочая папка проекта от 09–10.12.2026. Здесь лежат локальные копии всех репозиториев.
+Всё уже запушено на GitHub — можно клонировать заново и продолжать работу.
 
-Currently, two official plugins are available:
+## Живые сайты
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+| Сайт | Адрес |
+|---|---|
+| Главный сайт (конкурсы) | https://cyberxwin81.github.io/ |
+| Колесо фортуны | https://cyberxwin81.github.io/cyberxseason2/ |
+| Рейтинг | https://cyberxwin81.github.io/cyberxseason2/#/rating |
 
-## React Compiler
+Старые адреса (sorokin1969s-hash.github.io/*) работают как редиректы на новые.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Репозитории (GitHub)
 
-## Expanding the ESLint configuration
+### 1. Главный сайт — организация `cyberxwin81`
+- **Репозиторий**: `cyberxwin81/cyberxwin81.github.io`
+- **Ветка `source`** — исходники (Vite + React + Tailwind). Локальная копия: `cyberx-contests/`
+- **Ветка `main`** — собранный сайт (GitHub Pages отдаёт её из корня). Не править руками — деплоится сборкой.
+- Деплой: `npm run build` в `cyberx-contests/`, затем содержимое `dist/` заменяет ветку `main` (через временный worktree, чтобы не трогать рабочую ветку).
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+### 2. Колесо фортуны + рейтинг — организация `cyberxwin81`
+- **Репозиторий**: `cyberxwin81/cyberxseason2`
+- **Ветка `source`** — исходники. Локальная копия: `cyberx-wheel/`
+- **Ветка `main`** — собранный сайт. **ВАЖНО**: в ней живёт `data/db.json` — база прокрутов колеса. При деплое файл `data/db.json` обязательно сохранять (`git checkout HEAD -- data`), иначе база сотрётся!
+- Сборка с ассетами: `npm run build && cp assets/logo-header.png assets/logo-center.png dist/assets/ && cp -r assets/ranks dist/assets/`
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+### 3. Редиректы — аккаунт `sorokin1969s-hash` (не трогать без необходимости)
+| Папка | Репозиторий | Куда ведёт |
+|---|---|---|
+| `redirect-contests/` | sorokin1969s-hash/cyberx-contests | корень cyberxwin81.github.io |
+| `redirect-wheel/` | sorokin1969s-hash/cyberx-wheel | /cyberxseason2 |
+| `stub-win/` | sorokin1969s-hash/cyberxwin | корень cyberxwin81.github.io |
+| `stub-season/` | sorokin1969s-hash/cyberxseason2 | /cyberxseason2 |
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+В каждом — `index.html` с meta-refresh + JS-редиректом.
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+## Что сделано 09–10.12.2026
+
+**Главный сайт:**
+- Призы Киберзимы: карточки 1–10 мест с фото (Секретный приз, клавиатура Red Square Alumix 68, коврик SteelSeries QCK+, сертификат 2000 ₽, 12 банок Flash), подпись «Команда CyberX» под фото команды.
+- Убран номер 8 (800) 444-13-02 из контактов.
+- Плашка «Колесо фортуны»: живые счётчики выигранных энергетиков и денег на баланс (подтягиваются из базы колеса).
+- Мобильная версия: в гирлянде вдвое меньше лампочек (каждая вторая скрыта до `sm`), гирлянда ниже (30px), шапка компактнее, уменьшен отступ до текста, скрыта плашка «CyberX Community · Сезонная активность».
+
+**Колесо фортуны (cyberxseason2):**
+- В колесо добавлен приз «200 ₽ на баланс».
+- Восстановлены фон и логотипы (баг с пропажей ассетов).
+- Рейтинг: 8 колонок — добавлены «Энергетики» и «На баланс» у каждого участника; 32 участника; на каждого 5–15 прокрутов.
+- Звания (иконки рангов CS) возвращены к оригинальному размеру `h-9`.
+- Пароли убраны из кода: SHA-256 хеши с солью (`SPIN_ADMIN_CODES`, `ADMIN_PANEL_CODE` в `src/lib/storage.ts`), async-проверка, блокировка на 30 сек после 5 неудачных попыток. Админ-панель: пароль 3543 (хранится только хеш).
+- Мобильная версия проверена (390px).
+
+**Инфраструктура:**
+- Сайты переехали из аккаунта sorokin1969s-hash в организацию cyberxwin81 → чистые адреса без `sorokin1969s`.
+- Старые адреса редиректят на новые (4 stub-репозитория).
+- Добавлено 15 новых пользователей, вся база проверена.
+- Архивный репозиторий `cyberxwin81/cyberxwin81-old` — к удалению вручную (у токена нет прав на удаление).
+
+## Как вернуться к работе
+
+```bash
+git clone -b source https://github.com/cyberxwin81/cyberxwin81.github.io.git   # главный сайт
+git clone -b source https://github.com/cyberxwin81/cyberxseason2.git           # колесо + рейтинг
+cd <проект> && npm install && npm run dev   # локальный превью на :7100
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
-
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
+Деплой главного сайта и колеса — только через сборку в ветку `main` (для колеса не забыть сохранить `data/db.json` и скопировать ассеты).
