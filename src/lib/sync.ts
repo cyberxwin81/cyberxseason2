@@ -10,9 +10,9 @@ import type { Prize, SpinRecord } from '@/types'
  * Токен НЕ зашит в код и НЕ попадает в репозиторий.
  */
 
-const REPO = 'sorokin1969s-hash/cyberxseason2'
+const REPO = 'cyberxwin81/cyberxseason2'
 const DB_PATH = 'data/db.json'
-const PAGES_URL = `https://sorokin1969s-hash.github.io/cyberxseason2/${DB_PATH}`
+const PAGES_URL = `https://cyberxwin81.github.io/cyberxseason2/${DB_PATH}`
 const API_URL = `https://api.github.com/repos/${REPO}/contents/${DB_PATH}`
 
 const SPINS_KEY = 'cyberx_spins'
