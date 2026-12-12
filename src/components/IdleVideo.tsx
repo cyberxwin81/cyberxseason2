@@ -20,12 +20,13 @@ export function IdleVideo() {
     visibleRef.current = visible
   }, [visible])
 
-  // отслеживание активности: любой клик/касание/клавиша сбрасывает таймер неактивности
+  // отслеживание активности: таймер сбрасывает только физический клик мышью/касание
+  // (работа на клавиатуре на другом мониторе не должна мешать attract-режиму)
   useEffect(() => {
     const activity = () => {
       lastActivityRef.current = Date.now()
     }
-    const events: (keyof WindowEventMap)[] = ['click', 'keydown', 'touchstart', 'pointerdown']
+    const events: (keyof WindowEventMap)[] = ['click', 'pointerdown', 'touchstart']
     events.forEach((e) => window.addEventListener(e, activity, { passive: true }))
     const timer = setInterval(() => {
       if (!visibleRef.current && Date.now() - lastActivityRef.current >= IDLE_MS) {
@@ -38,8 +39,8 @@ export function IdleVideo() {
     }
   }, [])
 
-  // пока видео на экране — любой клик в любом месте скрывает его,
-  // первый клик «будящий», не должен попадать в элементы страницы
+  // пока видео на экране — скрывает только физический клик мышью по области видео
+  // (нажатия клавиш не считаются: экран может стоять рядом с рабочим ПК)
   useEffect(() => {
     if (!visible) return
     const hide = (e: Event) => {
@@ -49,10 +50,9 @@ export function IdleVideo() {
       setVisible(false)
       lastActivityRef.current = Date.now()
     }
-    const events: (keyof WindowEventMap)[] = ['click', 'keydown', 'touchstart']
-    events.forEach((e) => window.addEventListener(e, hide, { capture: true }))
+    window.addEventListener('click', hide, { capture: true })
     return () => {
-      events.forEach((e) => window.removeEventListener(e, hide, { capture: true }))
+      window.removeEventListener('click', hide, { capture: true })
     }
   }, [visible])
 
