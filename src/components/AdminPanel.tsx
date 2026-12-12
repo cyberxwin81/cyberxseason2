@@ -202,7 +202,7 @@ export function AdminPanel({ prizes, onSavePrizes, onClose }: AdminPanelProps) {
           <td className="px-3 py-2">
             <div className="flex gap-1">
               <input value={editDraft.prizeLabel} onChange={(e) => setEditDraft((d) => ({ ...d, prizeLabel: e.target.value }))} className={inputCls} placeholder="Приз" aria-label="Приз" />
-              <input type="number" value={editDraft.points} onChange={(e) => setEditDraft((d) => ({ ...d, points: e.target.value }))} className={`${inputCls} w-20`} placeholder="Баллы" aria-label="Баллы" />
+              <input type="number" value={editDraft.points} onChange={(e) => setEditDraft((d) => ({ ...d, points: e.target.value }))} className={`${inputCls} w-20`} placeholder="Бонусы" aria-label="Бонусы" />
             </div>
           </td>
           <td className="px-3 py-2">
@@ -354,9 +354,9 @@ export function AdminPanel({ prizes, onSavePrizes, onClose }: AdminPanelProps) {
                       type="number"
                       value={newPoints}
                       onChange={(e) => setNewPoints(e.target.value)}
-                      placeholder="Баллы"
+                      placeholder="Бонусы"
                       className="w-20 rounded-md border border-slate-600 bg-slate-900 px-2 py-1.5 text-sm text-slate-100 outline-none focus:border-cyan-400"
-                      aria-label="Баллы приза"
+                      aria-label="Бонусы приза"
                     />
                     <button
                       onClick={addPrize}
@@ -390,7 +390,7 @@ export function AdminPanel({ prizes, onSavePrizes, onClose }: AdminPanelProps) {
                                 <th className="px-3 py-2">Участник</th>
                                 <th className="px-3 py-2">Телефон</th>
                                 <th className="px-3 py-2 text-right">Прокруты</th>
-                                <th className="px-3 py-2 text-right">Баллы</th>
+                                <th className="px-3 py-2 text-right">Бонусы</th>
                                 <th className="px-3 py-2"></th>
                               </tr>
                             </thead>
@@ -432,7 +432,7 @@ export function AdminPanel({ prizes, onSavePrizes, onClose }: AdminPanelProps) {
                           <p className="text-base font-bold text-slate-100">{selected.firstName} {selected.lastName}</p>
                           <p className="text-sm text-slate-400">{maskPhone(selected.phone)}</p>
                           <p className="mt-2 text-sm text-slate-300">
-                            Прокрутов: <b>{selected.spins}</b> · Всего начислено: <b className="text-cyan-300">{selected.totalPoints} баллов</b>
+                            Прокрутов: <b>{selected.spins}</b> · Всего начислено: <b className="text-cyan-300">{selected.totalPoints} бонусов</b>
                           </p>
                         </div>
                       )}

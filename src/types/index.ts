@@ -9,6 +9,8 @@ export interface Prize {
   points: number
   /** Сумма в рублях для kind: 'money' */
   money?: number
+  /** Выделенный супер-приз: яркая подсветка сектора на колесе */
+  highlight?: boolean
 }
 
 export interface SpinRecord {

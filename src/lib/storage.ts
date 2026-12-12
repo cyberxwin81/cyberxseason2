@@ -101,12 +101,13 @@ export function resetFails(scope: string) {
 }
 
 export const DEFAULT_PRIZES: Prize[] = [
-  { id: 'p75', label: '75 баллов', weight: 30, color: '#22d3ee', kind: 'points', points: 75 },
-  { id: 'p100', label: '100 баллов', weight: 25, color: '#a3e635', kind: 'points', points: 100 },
-  { id: 'p150', label: '150 баллов', weight: 18, color: '#facc15', kind: 'points', points: 150 },
-  { id: 'p200', label: '200 баллов', weight: 12, color: '#fb923c', kind: 'points', points: 200 },
+  { id: 'p75', label: '75 бонусов', weight: 30, color: '#22d3ee', kind: 'points', points: 75 },
+  { id: 'p100', label: '100 бонусов', weight: 25, color: '#a3e635', kind: 'points', points: 100 },
+  { id: 'p150', label: '150 бонусов', weight: 18, color: '#facc15', kind: 'points', points: 150 },
+  { id: 'p200', label: '200 бонусов', weight: 12, color: '#fb923c', kind: 'points', points: 200 },
   { id: 'flash', label: 'Энергетик «Флэш»', weight: 15, color: '#f472b6', kind: 'item', points: 0 },
   { id: 'm200', label: '200 ₽ на баланс', weight: 8, color: '#34d399', kind: 'money', points: 0, money: 200 },
+  { id: 'm3000', label: '3000 ₽ на баланс', weight: 1, color: '#ffd700', kind: 'money', points: 0, money: 3000, highlight: true },
 ]
 
 const PALETTE = ['#22d3ee', '#a3e635', '#facc15', '#fb923c', '#f472b6', '#38bdf8', '#c084fc', '#4ade80']
@@ -130,7 +131,15 @@ function write(key: string, value: unknown) {
 }
 
 /** Версия набора призов по умолчанию: при повышении на устройства дозаписываются новые дефолтные призы */
-const PRIZES_VERSION = 3
+const PRIZES_VERSION = 4
+
+/** «75 баллов» → «75 бонусов» и т.п. */
+function bonusLabel(label: string): string {
+  return label
+    .replace(/баллов/g, 'бонусов')
+    .replace(/балла/g, 'бонуса')
+    .replace(/балл(?!ы)/g, 'бонус')
+}
 const PRIZES_VERSION_KEY = 'cyberx_prizes_version'
 
 export function loadPrizes(): Prize[] {
@@ -157,15 +166,17 @@ export function loadPrizes(): Prize[] {
   if (!hadStored) write(PRIZES_KEY, prizes)
 
   // миграция: добавить появившиеся в новой версии дефолтные призы (сохраняем правки админа)
+  // + переименование «баллы» → «бонусы» в подписях призов
   const version = Number(localStorage.getItem(PRIZES_VERSION_KEY)) || 1
   if (version < PRIZES_VERSION) {
     const ids = new Set(prizes.map((p) => p.id))
     const missing = DEFAULT_PRIZES.filter((p) => !ids.has(p.id))
     if (missing.length > 0) {
       prizes = [...prizes, ...missing]
-      write(PRIZES_KEY, prizes)
-      schedulePush()
     }
+    prizes = prizes.map((p) => ({ ...p, label: bonusLabel(p.label) }))
+    write(PRIZES_KEY, prizes)
+    schedulePush()
     localStorage.setItem(PRIZES_VERSION_KEY, String(PRIZES_VERSION))
   }
   return prizes
@@ -177,7 +188,13 @@ export function savePrizes(prizes: Prize[]) {
 }
 
 export function loadSpins(): SpinRecord[] {
-  return read<SpinRecord[]>(SPINS_KEY, [])
+  const spins = read<SpinRecord[]>(SPINS_KEY, [])
+  // старые записи истории: «баллы» → «бонусы»
+  const relabeled = spins.map((s) => ({ ...s, prizeLabel: bonusLabel(s.prizeLabel) }))
+  if (relabeled.some((s, i) => s.prizeLabel !== spins[i].prizeLabel)) {
+    write(SPINS_KEY, relabeled)
+  }
+  return relabeled
 }
 
 export function addSpin(record: SpinRecord) {

@@ -81,7 +81,7 @@ export default function Rating() {
             <div className="mb-6 grid grid-cols-3 gap-3">
               <div className="rounded-xl border border-slate-800 bg-slate-900/80 p-3 text-center">
                 <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-                  Баллы выиграно
+                  Бонусы выиграно
                 </p>
                 <p className="mt-1 text-xl font-bold text-cyan-300">{totals.points}</p>
               </div>
@@ -131,7 +131,7 @@ export default function Rating() {
                     </div>
                     <div className="mt-2 flex justify-between border-t border-slate-800 pt-2 text-sm">
                       <span className="text-slate-400">Прокруты: <b className="text-slate-200">{row.spins}</b></span>
-                      <span className="text-slate-400">Баллы: <b className="text-cyan-300">{row.totalPoints}</b></span>
+                      <span className="text-slate-400">Бонусы: <b className="text-cyan-300">{row.totalPoints}</b></span>
                     </div>
                     <div className="mt-1.5 flex justify-between text-sm">
                       <span className="text-slate-400">Энергетики: <b className="text-pink-300">{row.energy}</b></span>
@@ -152,7 +152,7 @@ export default function Rating() {
                   <th className="whitespace-nowrap px-3 py-3">Звание</th>
                   <th className="whitespace-nowrap px-3 py-3">Телефон</th>
                   <th className="whitespace-nowrap px-3 py-3">Прокруты</th>
-                  <th className="whitespace-nowrap px-3 py-3">Баллы</th>
+                  <th className="whitespace-nowrap px-3 py-3">Бонусы</th>
                   <th className="whitespace-nowrap px-3 py-3">Энергетики</th>
                   <th className="whitespace-nowrap px-3 py-3">На баланс</th>
                 </tr>

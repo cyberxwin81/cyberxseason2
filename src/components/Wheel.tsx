@@ -88,19 +88,33 @@ export function Wheel({ prizes, size = 620, onSpinEnd, registerSpin, spinning, s
 
       // секторы с радиальным градиентом + блик-бевел у внешнего края
       segments.forEach((seg) => {
+        const hot = !!seg.prize.highlight
         const grad = ctx.createRadialGradient(c, c, hubRadius, c, c, radius)
-        grad.addColorStop(0, shade(seg.prize.color, 8))
-        grad.addColorStop(0.75, shade(seg.prize.color, -18))
-        grad.addColorStop(1, shade(seg.prize.color, -34))
+        if (hot) {
+          // супер-приз: яркое золото с сильным свечением
+          grad.addColorStop(0, '#fff3b0')
+          grad.addColorStop(0.6, '#ffd700')
+          grad.addColorStop(1, '#c98f00')
+        } else {
+          grad.addColorStop(0, shade(seg.prize.color, 8))
+          grad.addColorStop(0.75, shade(seg.prize.color, -18))
+          grad.addColorStop(1, shade(seg.prize.color, -34))
+        }
+        ctx.save()
+        if (hot) {
+          ctx.shadowColor = 'rgba(255, 215, 0, 0.85)'
+          ctx.shadowBlur = 28
+        }
         ctx.beginPath()
         ctx.moveTo(c, c)
         ctx.arc(c, c, radius, seg.start + rotation, seg.end + rotation)
         ctx.closePath()
         ctx.fillStyle = grad
         ctx.fill()
-        // светлая граница сектора
-        ctx.lineWidth = 3
-        ctx.strokeStyle = 'rgba(8, 12, 22, 0.9)'
+        ctx.restore()
+        // светлая граница сектора (у супер-приза — золотая)
+        ctx.lineWidth = hot ? 4 : 3
+        ctx.strokeStyle = hot ? 'rgba(255, 236, 150, 0.95)' : 'rgba(8, 12, 22, 0.9)'
         ctx.stroke()
 
         // подпись: технический шрифт с контуром и свечением
@@ -110,15 +124,15 @@ export function Wheel({ prizes, size = 620, onSpinEnd, registerSpin, spinning, s
         ctx.textAlign = 'right'
         ctx.textBaseline = 'middle'
         const maxText = radius - 30
-        const fontSize = prizes.length > 8 ? 17 : 19
-        ctx.font = `700 ${fontSize}px Orbitron, system-ui, sans-serif`
-        ctx.lineWidth = 4
+        const fontSize = (prizes.length > 8 ? 17 : 19) + (hot ? 3 : 0)
+        ctx.font = `${hot ? 800 : 700} ${fontSize}px Orbitron, system-ui, sans-serif`
+        ctx.lineWidth = hot ? 6 : 4
         ctx.lineJoin = 'round'
         ctx.strokeStyle = 'rgba(5, 8, 15, 0.9)'
-        ctx.shadowColor = 'rgba(148, 197, 255, 0.35)'
-        ctx.shadowBlur = 5
+        ctx.shadowColor = hot ? 'rgba(255, 215, 0, 0.9)' : 'rgba(148, 197, 255, 0.35)'
+        ctx.shadowBlur = hot ? 14 : 5
         ctx.strokeText(seg.prize.label, maxText, 0, maxText - hubRadius - 22)
-        ctx.fillStyle = '#f1f5f9'
+        ctx.fillStyle = hot ? '#fffbe6' : '#f1f5f9'
         ctx.fillText(seg.prize.label, maxText, 0, maxText - hubRadius - 22)
         ctx.restore()
       })
