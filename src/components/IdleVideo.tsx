@@ -56,6 +56,13 @@ export function IdleVideo() {
     }
   }, [visible])
 
+  // при смене ролика явно запускаем воспроизведение (src меняется на том же <video>)
+  useEffect(() => {
+    if (visible) {
+      videoRef.current?.play().catch(() => {})
+    }
+  }, [cycleIndex, visible])
+
   if (!visible) return null
 
   const advance = () => setCycleIndex((i) => (i + 1) % VIDEOS.length)
