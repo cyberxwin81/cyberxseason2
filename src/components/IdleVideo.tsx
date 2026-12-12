@@ -67,18 +67,10 @@ export function IdleVideo() {
         src={VIDEOS[cycleIndex]}
         className="h-full w-full object-contain"
         autoPlay
+        muted
         playsInline
         onEnded={advance}
         onError={advance}
-        onCanPlay={(e) => {
-          const v = e.currentTarget
-          // пробуем со звуком; если браузер блокирует — проигрываем без звука
-          v.muted = false
-          v.play().catch(() => {
-            v.muted = true
-            v.play().catch(() => {})
-          })
-        }}
       />
     </div>
   )
