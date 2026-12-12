@@ -11,6 +11,7 @@ import { AdminPanel } from '@/components/AdminPanel'
 import { Header } from '@/components/Header'
 import { Snowfall } from '@/components/Snowfall'
 import { Countdown } from '@/components/Countdown'
+import { IdleVideo } from '@/components/IdleVideo'
 
 export default function Home() {
   const [prizes, setPrizes] = useState<Prize[]>(loadPrizes)
@@ -174,6 +175,7 @@ export default function Home() {
       )}
 
       <Confetti fire={confettiFire} />
+      <IdleVideo />
     </div>
   )
 }
