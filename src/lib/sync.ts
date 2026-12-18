@@ -10,9 +10,10 @@ import type { Prize, SpinRecord } from '@/types'
  * Токен НЕ зашит в код и НЕ попадает в репозиторий.
  */
 
-const REPO = 'cyberxwin81/cyberxseason2'
+const REPO = 'sorokin1969s-hash/cyberx-wheel'
 const DB_PATH = 'data/db.json'
-const PAGES_URL = `https://cyberxwin81.github.io/cyberxseason2/${DB_PATH}`
+// публичное чтение — через raw.githubusercontent (отдаёт свежий файл сразу после пуша)
+const PAGES_URL = `https://raw.githubusercontent.com/${REPO}/main/${DB_PATH}`
 const API_URL = `https://api.github.com/repos/${REPO}/contents/${DB_PATH}`
 
 const SPINS_KEY = 'cyberx_spins'
@@ -199,25 +200,27 @@ export async function initSync() {
 }
 
 /**
- * Подтягивает свежую публичную базу и сливает с локальной.
- * Возвращает true, если данные изменились. Без токена — только чтение.
+ * Подтягивает свежую публичную базу.
+ * Локальный кэш ПЕРЕЗАПИСЫВАЕТСЯ содержимым опубликованной базы — устройства
+ * всегда показывают ровно её, старые локальные данные не «воскресают».
+ * Единственное исключение — свежие прокруты (созданные <60 сек назад, которых
+ * ещё нет в базе): они защищены и выгружаются первым же пушем.
+ * Возвращает true, если данные изменились.
  */
 export async function syncFromCloud(): Promise<boolean> {
   const remote = await fetchPublic()
   if (!remote) return false
   const local = readLocal()
-  const merged = mergeDb(remote, local)
+  const cutoff = Date.now() - 60000
+  const remoteIds = new Set(remote.spins.map((s) => s.id))
+  const fresh = local.spins.filter((s) => s.ts > cutoff && !remoteIds.has(s.id))
+  const merged: DbData = { spins: remote.spins.concat(fresh), prizes: remote.prizes }
   const changed =
     JSON.stringify(merged.spins) !== JSON.stringify(local.spins) ||
     JSON.stringify(merged.prizes) !== JSON.stringify(local.prizes)
   if (!changed) return false
   writeLocal(merged)
-  if (
-    JSON.stringify(merged.spins) !== JSON.stringify(remote.spins) ||
-    JSON.stringify(merged.prizes) !== JSON.stringify(remote.prizes)
-  ) {
-    schedulePush() // локальные данные новее — выгружаем
-  }
+  if (fresh.length > 0) schedulePush()
   window.dispatchEvent(new Event(DB_UPDATED_EVENT))
   return true
 }

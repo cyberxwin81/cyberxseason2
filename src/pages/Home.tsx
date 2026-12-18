@@ -112,7 +112,18 @@ export default function Home() {
       </Header>
 
       <main className="relative z-10 flex flex-1 flex-col items-center justify-center gap-8 px-4 py-8">
-        <Countdown />
+        {/* Таймер: справа от колеса, на уровне его центра (вне потока, чтобы колесо было выше) */}
+        <div
+          style={{
+            position: 'absolute',
+            top: 'calc(50% - 82px)',
+            left: 'calc(75% + min(155px, calc(25vw - 8px)))',
+            transform: 'translate(-50%, -50%)',
+            zIndex: 20,
+          }}
+        >
+          <Countdown />
+        </div>
 
         <div className="relative">
           <Wheel
