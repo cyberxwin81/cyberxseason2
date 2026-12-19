@@ -101,12 +101,12 @@ export function resetFails(scope: string) {
 }
 
 export const DEFAULT_PRIZES: Prize[] = [
-  { id: 'p75', label: '75 бонусов', weight: 30, color: '#22d3ee', kind: 'points', points: 75 },
+  { id: 'p75', label: '75 бонусов', weight: 45, color: '#22d3ee', kind: 'points', points: 75 },
   { id: 'p100', label: '100 бонусов', weight: 25, color: '#a3e635', kind: 'points', points: 100 },
-  { id: 'p150', label: '150 бонусов', weight: 18, color: '#facc15', kind: 'points', points: 150 },
-  { id: 'p200', label: '200 бонусов', weight: 12, color: '#fb923c', kind: 'points', points: 200 },
-  { id: 'flash', label: 'Энергетик «Флэш»', weight: 15, color: '#f472b6', kind: 'item', points: 0 },
-  { id: 'm200', label: '200 ₽ на баланс', weight: 8, color: '#34d399', kind: 'money', points: 0, money: 200 },
+  { id: 'p150', label: '150 бонусов', weight: 15, color: '#facc15', kind: 'points', points: 150 },
+  { id: 'p200', label: '200 бонусов', weight: 9, color: '#fb923c', kind: 'points', points: 200 },
+  { id: 'flash', label: 'Энергетик «Флэш»', weight: 3, color: '#f472b6', kind: 'item', points: 0 },
+  { id: 'm200', label: '200 ₽ на баланс', weight: 2, color: '#34d399', kind: 'money', points: 0, money: 200 },
   { id: 'm3000', label: '3000 ₽ на баланс', weight: 1, color: '#ffd700', kind: 'money', points: 0, money: 3000, highlight: true },
 ]
 
